@@ -1,0 +1,216 @@
+model:
+  model_type: 'rnn'
+
+  n_input_features: 512 # number of input features in the neural data. (2 features per electrode, 256 electrodes)
+  input_layer_dropout: 0.25 # dropout rate for the input layer
+  patch_size: 18 # size of the input patches (14 time steps)
+  patch_stride: 4 # stride for the input patches (4 time steps)
+
+  n_layers: 5
+  n_units: 768 
+  rnn_dropout: 0.14
+
+  bidirectional: true 
+  modified_rnn: true
+  output_layer_dropout: 0.22
+
+  input_trainable: true 
+  rnn_trainable: true 
+
+  learnable_hidden_states: true
+
+##########################################
+#        Training Parameters             #
+##########################################
+
+# lr
+early_stopping: false
+early_stopping_val_steps: null
+
+batch_size: 64 # batch size will be doubled when using CR loss
+num_training_batches: 60000
+
+# cosine decay params
+lr_scheduler_type: 'cosine_decay' # 'linear', cosine_decay, step_decay
+lr_max: 5e-5
+lr_min: 1e-5
+lr_cosine_decay_steps: 60000
+lr_cosine_warmup_steps: 10000
+lr_max_day: 5e-5
+lr_min_day: 1e-5
+lr_cosine_decay_steps_day: 60000
+lr_cosine_warmup_steps_day: 10000
+
+# step decay params
+# lr_step_decay_map:
+# - [1e-4, 100000]
+# - [5e-5, 200000]
+# - [1e-5, 275000]
+# - [1e-6, 300000]
+
+# optimizer
+optim_type: 'adamw'
+grad_norm_clip_value: 10
+weight_decay: 0.1 # AdamW default 
+weight_decay_day: 1e-5 # no weight decay on day layers
+beta0: 0.9 # AdamW default 
+beta1: 0.999 # AdamW default 
+adam_epsilon: 1e-8 # AdamW default 
+ctc_reduction_type: 'sum' #'none', 'mean', 'sum'
+
+use_cr_ctc_loss: false # Use consistency regulization loss
+cr: # consistency regulation
+  cr_alpha: 0.15 # What to scale the CR loss term by in overall loss 
+  cr_reduction: 'mean' # 'sum', 'mean'
+
+  cr_alpha_decay_type: 'milestone_decay' # 'none', 'milestone_decay', 'cosine_decay', 'decay_with_learning_rate'
+
+  # Cosine Decay params
+  cr_alpha_min: null # 0.01
+  cr_cosine_decay_steps: null # 200000
+  cr_cosine_warmup_steps: null # 500
+
+  # Milestone Decay params 
+  cr_step_decay_map:
+    - [1.0, 0]
+    - [0.5, 66000]
+
+seed: -1
+
+# env details
+gpu_number: 0
+use_torch_compile: false
+distributed_training: false
+mode: train
+use_amp: true
+
+output_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/trained_models/t15_rnn
+init_from_checkpoint: false
+checkpoint_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/trained_models/t15_rnn/checkpoint
+save_best_checkpoint: true
+save_all_val_steps: false # every time the val per improves, save a seperate checkpoint
+save_final_model: false
+save_val_logits: true # save logits to make things easier later
+save_val_data: false
+save_val_metrics: false
+
+baby_mode: True   # whether to overwrite existing model checkpoints
+batches_per_train_log: 1000
+batches_per_val_step: 1000
+batches_per_save: 0
+log_individual_day_val_PER: false
+log_val_skip_logs: false
+print_stats_interval: -1 # How often (in # batches) to log weight and activation stats during training
+
+##########################################
+#         Dataset Parameters             #
+##########################################
+
+dataset:
+
+  data_augmentations:
+
+    smooth_kernel_size: 100
+    smooth_data: true
+    smooth_kernel_std: 1.89
+
+    sbp_only: false
+    num_arrays: 4
+    num_channels_per_array: 64
+
+    white_noise_std: 1.0
+    constant_offset_std: 0.2
+    random_walk_std: 0.0
+    random_walk_axis: -1
+    static_gain_std: 0.0
+
+    apply_random_cut: false
+    max_random_cut_start_pct: 0.05
+    min_random_cut_start_pct: 0.0
+    max_random_cut_end_pct: 0.05
+    min_random_cut_end_pct: 0.0
+
+    apply_channel_zeroing: false
+    channel_zeroing_prob: 0.1 # suggested to use if using cr_ctc loss
+    
+    apply_channel_amp_scaling: false
+    max_channel_amp_scale: 1.0
+    min_channel_amp_scale: 1.0
+
+    apply_array_amp_scaling: false
+    max_array_amp_scale: 1.0
+    min_array_amp_scale: 1.0
+
+    apply_trial_amp_scaling: false
+    max_trial_amp_scale: 1.0
+    min_trial_amp_scale: 1.0
+
+    apply_input_time_masking: true # suggested to use if using cr_ctc loss
+    max_mask_pct: 0.05
+    min_num_masks: 11
+    max_num_masks: 15
+    learnable_time_mask_token: true
+    create_time_mask_token: true
+
+  neural_dim: 512 # not a hyper param
+  n_classes: 41 # Add one for the blank token
+  feature_subset: null
+
+  days_per_batch: 4
+  must_include_days: null
+  random_batch: false # will randomly sample trials from any day when making a batch (overrides days_per_batch)
+  num_dataloader_workers: 4
+  loader_shuffle: false
+
+  # Directories of hdf5 train and test files
+  dataset_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/data/t15_competition
+  bad_trials_dict: null # dictionary of bad trials to exclude from the dataset
+  train_test_split: null # specify json file of train trials and test trials to use
+  
+  # [Session names, probability val (0 or 1)]
+  sessions:
+  - [t15.2023.08.11, 0] # no val or test data from this day
+  - [t15.2023.08.13, 1]
+  - [t15.2023.08.18, 1]
+  - [t15.2023.08.20, 1]
+  - [t15.2023.08.25, 1]
+  - [t15.2023.08.27, 1]
+  - [t15.2023.09.01, 1]
+  - [t15.2023.09.03, 1]
+  - [t15.2023.09.24, 1]
+  - [t15.2023.09.29, 1]
+  - [t15.2023.10.01, 1]
+  - [t15.2023.10.06, 1]
+  - [t15.2023.10.08, 1]
+  - [t15.2023.10.13, 1]
+  - [t15.2023.10.15, 1]
+  - [t15.2023.10.20, 1]
+  - [t15.2023.10.22, 1]
+  - [t15.2023.11.03, 1]
+  - [t15.2023.11.04, 1]
+  - [t15.2023.11.17, 1]
+  - [t15.2023.11.19, 1]
+  - [t15.2023.11.26, 1]
+  - [t15.2023.12.03, 1]
+  - [t15.2023.12.08, 1]
+  - [t15.2023.12.10, 1]
+  - [t15.2023.12.17, 1]
+  - [t15.2023.12.29, 1]
+  - [t15.2024.02.25, 1]
+  - [t15.2024.03.03, 0] # no val or test data from this day
+  - [t15.2024.03.08, 1]
+  - [t15.2024.03.15, 1]
+  - [t15.2024.03.17, 1]
+  - [t15.2024.04.25, 0] # no val or test data from this day
+  - [t15.2024.04.28, 0] # no val or test data from this day
+  - [t15.2024.05.10, 1]
+  - [t15.2024.06.14, 1]
+  - [t15.2024.07.19, 1]
+  - [t15.2024.07.21, 1]
+  - [t15.2024.07.28, 1]
+  - [t15.2025.01.10, 1]
+  - [t15.2025.01.12, 1]
+  - [t15.2025.03.14, 1]
+  - [t15.2025.03.16, 1]
+  - [t15.2025.03.30, 1]
+  - [t15.2025.04.13, 1]

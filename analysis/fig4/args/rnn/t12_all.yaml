@@ -1,0 +1,248 @@
+model:
+  model_type: 'rnn'
+
+  n_input_features: 768 # number of input features in the neural data. (2 features per electrode, 256 electrodes)
+  input_layer_dropout: 0.4 # dropout rate for the input layer
+  patch_size: 32 # size of the input patches (14 time steps)
+  patch_stride: 4 # stride for the input patches (4 time steps)
+
+  n_layers: 5
+  n_units: 1280 
+  rnn_dropout: 0.4
+
+  bidirectional: true 
+  modified_rnn: false
+  output_layer_dropout: 0.2
+
+  input_trainable: True 
+  rnn_trainable: true 
+
+  learnable_hidden_states: true
+
+##########################################
+#        Training Parameters             #
+##########################################
+
+# lr
+early_stopping: false
+early_stopping_val_steps: null
+
+batch_size: 64 # batch size will be doubled when using CR loss
+num_training_batches: 120000
+
+# cosine decay params
+lr_scheduler_type: linear_decay # type of learning rate scheduler to use
+lr_max: 5.0e-05  # maximum learning rate for the main model
+lr_min: 1.0e-05 # minimum learning rate for the main model
+lr_decay_steps: 120000 # number of steps for the learning rate decay
+lr_max_day: 5.0e-05 # maximum learning rate for the day specific input layers
+lr_min_day: 1.0e-05 # minimum learning rate for the day specific input layers
+lr_decay_steps_day: 120000 # number of steps for the learning rate decay for the day specific input layers
+
+# step decay params
+# lr_step_decay_map:
+# - [1e-4, 100000]
+# - [5e-5, 200000]
+# - [1e-5, 275000]
+# - [1e-6, 300000]
+
+# optimizer
+optim_type: 'adamw'
+grad_norm_clip_value: 10
+weight_decay: 0.1 # AdamW default 
+weight_decay_day: 0.001 # no weight decay on day layers
+beta0: 0.9 # AdamW default 
+beta1: 0.999 # AdamW default 
+adam_epsilon: 1e-8 # AdamW default 
+ctc_reduction_type: 'sum' #'none', 'mean', 'sum'
+
+use_cr_ctc_loss: false # Use consistency regulization loss
+cr: # consistency regulation
+  cr_alpha: 0.3 # What to scale the CR loss term by in overall loss 
+  cr_reduction: 'sum' # 'sum', 'mean'
+
+  cr_alpha_decay_type: 'milestone_decay' # 'none', 'milestone_decay', 'cosine_decay', 'decay_with_learning_rate'
+
+  # Cosine Decay params
+  cr_alpha_min: null # 0.01
+  cr_cosine_decay_steps: null # 200000
+  cr_cosine_warmup_steps: null # 500
+
+  # Milestone Decay params 
+  cr_step_decay_map:
+    - [1.0, 0]
+    - [0.5, 66000]
+
+seed: -1
+
+# env details
+gpu_number: 0
+use_torch_compile: false
+distributed_training: false
+mode: train
+use_amp: true
+
+output_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/trained_models/t12_all_rnn
+init_from_checkpoint: false
+checkpoint_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/trained_models/t12_all_rnn/checkpoint
+save_best_checkpoint: true
+save_all_val_steps: false # every time the val per improves, save a seperate checkpoint
+save_final_model: false
+save_val_logits: true # save logits to make things easier later
+save_val_data: false
+save_val_metrics: false
+
+baby_mode: True   # whether to overwrite existing model checkpoints
+batches_per_train_log: 100
+batches_per_val_step: 500
+batches_per_save: 0
+log_individual_day_val_PER: true
+log_val_skip_logs: false
+print_stats_interval: 100000 # How often (in # batches) to log weight and activation stats during training
+
+##########################################
+#         Dataset Parameters             #
+##########################################
+
+dataset:
+
+  data_augmentations:
+
+    smooth_kernel_size: 40
+    smooth_data: true
+    smooth_kernel_std: 1.75
+
+    sbp_only: false
+    num_arrays: 6
+    num_channels_per_array: 64
+
+    white_noise_std: 0.9
+    constant_offset_std: 0.15
+    random_walk_std: 0.0
+    random_walk_axis: -1
+    static_gain_std: 0.0
+
+    apply_random_cut: false
+    max_random_cut_start_pct: 0.025
+    min_random_cut_start_pct: 0.0
+    max_random_cut_end_pct: 0.025
+    min_random_cut_end_pct: 0.0
+
+    apply_channel_zeroing: false
+    channel_zeroing_prob: 0.05 # suggested to use if using cr_ctc loss
+    
+    apply_channel_amp_scaling: false
+    max_channel_amp_scale: 1.0
+    min_channel_amp_scale: 1.0
+
+    apply_array_amp_scaling: false
+    max_array_amp_scale: 1.0
+    min_array_amp_scale: 1.0
+
+    apply_trial_amp_scaling: false
+    max_trial_amp_scale: 1.0
+    min_trial_amp_scale: 1.0
+
+    apply_input_time_masking: false # suggested to use if using cr_ctc loss
+    max_mask_pct: 0.05
+    min_num_masks: 0
+    max_num_masks: 3
+    learnable_time_mask_token: false
+    create_time_mask_token: false
+
+    apply_input_channel_masking: true
+    learnable_channel_mask_token: true
+    sessions_to_mask: 
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    channels_to_mask: [128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 700, 701, 702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719, 720, 721, 722, 723, 724, 725, 726, 727, 728, 729, 730, 731, 732, 733, 734, 735, 736, 737, 738, 739, 740, 741, 742, 743, 744, 745, 746, 747, 748, 749, 750, 751, 752, 753, 754, 755, 756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767]
+
+  neural_dim: 768 # not a hyper param
+  n_classes: 41 # Add one for the blank token
+  feature_subset: null
+
+  days_per_batch: null
+  must_include_days: null
+  random_batch: True # will randomly sample trials from any day when making a batch (overrides days_per_batch)
+  num_dataloader_workers: 4
+  loader_shuffle: false
+
+  # Directories of hdf5 train and test files
+  dataset_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/data/t12
+  bad_trials_dict: null # dictionary of bad trials to exclude from the dataset
+  train_test_split: null # specify json file of train trials and test trials to use
+  
+  # [Session names, probability val (0 or 1)]
+  sessions:
+  - [t12.2022.04.28, 0] 
+  - [t12.2022.05.05, 0] 
+  - [t12.2022.05.17, 0] 
+  - [t12.2022.05.19, 0] 
+  - [t12.2022.05.24, 0] 
+  - [t12.2022.05.26, 0] 
+  - [t12.2022.06.02, 0] 
+  - [t12.2022.06.07, 0] 
+  - [t12.2022.06.14, 0] 
+  - [t12.2022.06.16, 0] 
+  - [t12.2022.06.21, 0] 
+  - [t12.2022.06.23, 0] 
+  - [t12.2022.06.28, 0] 
+  - [t12.2022.07.05, 0] 
+  - [t12.2022.07.14, 0] 
+  - [t12.2022.07.21, 0]
+  - [t12.2022.07.27, 0]
+  - [t12.2022.07.29, 0] 
+  - [t12.2022.08.02, 0] 
+  - [t12.2022.08.11, 0] 
+  - [t12.2022.08.13, 0] 
+  - [t12.2022.08.18, 0] 
+  - [t12.2022.08.23, 0] 
+  - [t12.2022.08.25, 0] 
+  - [t12.2025.06.26, 1]
+  - [t12.2025.07.15, 1]
+  - [t12.2025.07.24, 1]
+  - [t12.2025.07.31, 1]
+  - [t12.2025.08.19, 1]
+  - [t12.2025.08.26, 1]
+  - [t12.2025.09.02, 1]
+  - [t12.2025.09.11, 1]
+  - [t12.2025.09.16, 1]
+  - [t12.2025.09.18, 1]
+  - [t12.2025.10.16, 1]
+  - [t12.2025.10.21, 1]
+  - [t12.2025.10.23, 1]

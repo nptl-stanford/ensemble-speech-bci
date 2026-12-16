@@ -1,0 +1,16 @@
+model: unsloth/Qwen3-32B-unsloth-bnb-4bit
+cache_dir: "/scratch/users/sean777/llms"
+batch_size: 3
+bias: "none"
+gradient_accumulation_steps: 4
+learning_rate: 0.0005
+r: 32
+lora_alpha: 32 
+lora_dropout: 0.01
+lr_scheduler_type: "linear"
+warmup_steps: 5
+weight_decay: 0
+participant: t12
+json_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig6/outputs/t12_rnn/datapoints_20/ensemble_json
+
+save_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig6/trained_models/t12_rnn/datapoints_20

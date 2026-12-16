@@ -1,0 +1,14 @@
+*.tar.gz
+*.csv
+*.zip
+**/.ipynb_checkpoints/**
+**/__pycache__/**
+*.py[cod]
+data/t12
+data/t16
+data/t12_competition
+data/t15_competition
+**.pkl
+audits
+temp
+**/trained_models/**

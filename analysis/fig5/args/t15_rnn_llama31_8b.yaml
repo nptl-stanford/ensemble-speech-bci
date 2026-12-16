@@ -1,0 +1,17 @@
+# Pass --model_family llama3 to finetune_main and merger_inference.
+model: unsloth/Meta-Llama-3.1-8B-Instruct-bnb-4bit
+cache_dir: /scratch/users/sean777/cache/b2l/huggingface/hub
+batch_size: 16
+bias: "none"
+gradient_accumulation_steps: 1
+learning_rate: 0.0002
+r: 8
+lora_alpha: 16
+lora_dropout: 0
+lr_scheduler_type: linear
+warmup_steps: 5
+weight_decay: 0.01
+num_train_epochs: 5
+participant: t15
+json_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/outputs/t15_rnn/ensemble_json
+save_dir: /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig5/trained_models/t15_rnn_llama31_8b
