@@ -19,7 +19,7 @@ parser.add_argument("--save_dir", type=str, help="Path to args yaml file")
 parser.add_argument("--participant", type=str, help="Participant ID")
 parser.add_argument("--split", type=str, help="Participant ID")
 parser.add_argument("--start", type=int, default=1, help="Participant ID")
-parser.add_argument("--end", type=int, default=100, help="Participant ID")
+parser.add_argument("--end", type=int, default=101, help="Participant ID")
 args = parser.parse_args()
 
 def list2txt(list_to_save, save_path): 
@@ -69,7 +69,7 @@ model, tokenizer = build_opt(
 
 import pickle 
 
-for split in [args.split]: #, 'test']: 
+for split in [args.split]: 
     for seed in range(int(args.start), int(args.end) + 1):
         print(f"Starting rescoring for seed {seed}, split {split}")
         try:

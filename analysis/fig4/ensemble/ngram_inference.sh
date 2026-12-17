@@ -16,7 +16,7 @@ cd /oak/stanford/groups/henderj/sean777/ensemble_speech_bci
 
 python -m analysis.fig4.ensemble.ngram_inference \
     --participant "t12" \
-    --save_dir "/oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/outputs/t12_all_rnn_only_left" \
+    --save_dir "/oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/outputs/t12_all_rnn_ft" \
     --split "val" \
     --start 1 \
     --end 101

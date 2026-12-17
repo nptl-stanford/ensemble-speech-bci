@@ -29,17 +29,17 @@ python -m train.train_batch \
     --args /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/supp2/args/t12_all_only_right.yaml \
     --seed 1
 
-python /oak/stanford/groups/henderj/sean777/ensemble_speech_bci_paper/analysis/fig4/ensemble/phoneme_inference.py \
+python -m analysis.fig4.ensemble.phoneme_inference \
     --model_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/supp2/trained_models/t12_only_left_rnn \
     --data_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/data/t12_left_only \
     --save_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/supp2/outputs/t12_only_left_rnn \
     --start 1 --end 2
-python /oak/stanford/groups/henderj/sean777/ensemble_speech_bci_paper/analysis/fig4/ensemble/phoneme_inference.py \
+python -m analysis.fig4.ensemble.phoneme_inference \
     --model_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/supp2/trained_models/t12_all_rnn \
     --data_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/data/t12 \
     --save_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/supp2/outputs/t12_all_rnn \
     --start 1 --end 2
-python /oak/stanford/groups/henderj/sean777/ensemble_speech_bci_paper/analysis/fig4/ensemble/phoneme_inference.py \
+python -m analysis.fig4.ensemble.phoneme_inference \
     --model_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/supp2/trained_models/t12_only_right_rnn \
     --data_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/data/t12_right_only \
     --save_dir /oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/supp2/outputs/t12_only_right_rnn \

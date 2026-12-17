@@ -1,3 +1,5 @@
+import sys
+sys.path.append("../../..")
 from inference.inference_main import *
 from shared_modules.io import *
 

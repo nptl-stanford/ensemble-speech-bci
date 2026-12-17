@@ -45,3 +45,7 @@ Then, fine-tuning and inference can be performed using:
 | Llama-3.1-8B | `finetune_main.py --model_family llama3` | `merger_inference.py --model_family llama3` |
 | GPT-4.1 family | `merger/gpt_helpers.py` | `merger/gpt_helpers.py` (`api_fetch()`) |
 | ROVER | No training required | `merger/rover.py` |
+
+### 4. Evaluation
+
+Use the `per()` and `wer()` functions in `shared_modules/edit_distance.py` to compute phoneme and word error rates for datasets with public test labels. For the held-out test sets, submit predictions to the [Brain-to-Text '24 benchmark](https://eval.ai/web/challenges/challenge-page/2099) for `t12_competition` and the [Brain-to-Text '25 benchmark](https://www.kaggle.com/competitions/brain-to-text-25) for `t15_competition`. The test labels for these datasets are withheld.
