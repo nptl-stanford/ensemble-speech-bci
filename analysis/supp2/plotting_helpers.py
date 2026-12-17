@@ -13,6 +13,25 @@ PYTHON_BLUE = "#1F77B4"
 GRAY = "#7F7F7F"
 EVENT_RED = "#DC352F"
 
+
+def group_transcriptions_by_session(sessions, transcriptions):
+    if len(sessions) != len(transcriptions):
+        raise ValueError(
+            f"Length mismatch: {len(sessions)} sessions vs. "
+            f"{len(transcriptions)} transcriptions"
+        )
+
+    grouped = defaultdict(list)
+
+    for index, session in enumerate(sessions):
+        grouped[session].append(transcriptions[index])
+
+    # Dictionary insertion order is now alphabetical by session.
+    return {
+        session: grouped[session]
+        for session in sorted(grouped)
+    }
+
 def date_to_post_implant_day(
     session_date,
     anchor_date=date(2025, 10, 16),
@@ -74,16 +93,12 @@ def resolve_break_index(session_dates, break_after):
         try:
             break_index = session_dates.index(break_after)
         except ValueError as error:
-            raise ValueError(
-                f"{break_after!r} is not in sessions."
-            ) from error
+            raise ValueError(f"{break_after!r} is not in sessions.") from error
     else:
         break_index = int(break_after)
 
     if not 0 <= break_index < len(session_dates) - 1:
-        raise ValueError(
-            "The break must occur after any point except the last."
-        )
+        raise ValueError("The break must occur after any point except the last.")
 
     return break_index
 
@@ -122,18 +137,10 @@ def draw_x_axis_break(
     """
     x_min, x_max = ax.get_xlim()
 
-    break_center_axes = (
-        break_center - x_min
-    ) / (
-        x_max - x_min
-    )
+    break_center_axes = (break_center - x_min) / (x_max - x_min)
 
-    left_break_x = (
-        break_center_axes - slash_separation / 2
-    )
-    right_break_x = (
-        break_center_axes + slash_separation / 2
-    )
+    left_break_x = (break_center_axes - slash_separation / 2)
+    right_break_x = (break_center_axes + slash_separation / 2)
 
     line_style = {
         "transform": ax.transAxes,
@@ -145,17 +152,8 @@ def draw_x_axis_break(
     }
 
     # Left and right parts of the custom bottom spine.
-    ax.plot(
-        [0, left_break_x],
-        [0, 0],
-        **line_style,
-    )
-
-    ax.plot(
-        [right_break_x, 1],
-        [0, 0],
-        **line_style,
-    )
+    ax.plot([0, left_break_x], [0, 0], **line_style)
+    ax.plot([right_break_x, 1], [0, 0], **line_style)
 
     # Exactly vertical break marks.
     ax.plot(
@@ -199,37 +197,20 @@ def plot_series(
     y_after = means[break_index + 1]
 
     def interpolate_y(query_x):
-        fraction = (
-            (query_x - x_before)
-            / (x_after - x_before)
-        )
+        fraction = (query_x - x_before) / (x_after - x_before)
 
-        return y_before + fraction * (
-            y_after - y_before
-        )
+        return y_before + fraction * (y_after - y_before)
 
     gap_left_y = interpolate_y(gap_left_x)
     gap_right_y = interpolate_y(gap_right_x)
 
     # Extend the left line to the first vertical break mark.
-    left_x = np.concatenate([
-        x[:break_index + 1],
-        [gap_left_x],
-    ])
-    left_y = np.concatenate([
-        means[:break_index + 1],
-        [gap_left_y],
-    ])
+    left_x = np.concatenate([x[:break_index + 1], [gap_left_x]])
+    left_y = np.concatenate([means[:break_index + 1], [gap_left_y]])
 
     # Continue from the second vertical break mark.
-    right_x = np.concatenate([
-        [gap_right_x],
-        x[break_index + 1:],
-    ])
-    right_y = np.concatenate([
-        [gap_right_y],
-        means[break_index + 1:],
-    ])
+    right_x = np.concatenate([[gap_right_x], x[break_index + 1:]])
+    right_y = np.concatenate([[gap_right_y], means[break_index + 1:]])
 
     ax.plot(
         left_x,
@@ -277,10 +258,7 @@ def plot_series(
     ax.errorbar(
         x,
         means,
-        yerr=np.vstack([
-            error_lower,
-            error_upper,
-        ]),
+        yerr=np.vstack([error_lower, error_upper]),
         fmt="none",
         ecolor=color,
         elinewidth=1.7,
@@ -393,21 +371,9 @@ def plot_three_series_with_break(
             "Sessions must be in chronological order."
         )
 
-    break_index = resolve_break_index(
-        sessions,
-        break_after,
-    )
-
-    x = make_x_positions(
-        number_of_points,
-        break_index,
-        break_gap,
-    )
-
-    fig, ax = plt.subplots(
-        figsize=figsize,
-        dpi=dpi,
-    )
+    break_index = resolve_break_index(sessions, break_after)
+    x = make_x_positions(number_of_points, break_index, break_gap)
+    fig, ax = plt.subplots(figsize=figsize, dpi=dpi)
 
     x_span = max(np.ptp(x), 1.0)
 
@@ -416,23 +382,13 @@ def plot_three_series_with_break(
         x[-1] + 0.04 * x_span + series_jitter,
     )
 
-    break_center = (
-        x[break_index] + x[break_index + 1]
-    ) / 2
+    break_center = (x[break_index] + x[break_index + 1]) / 2
 
     x_min, x_max = ax.get_xlim()
 
-    gap_width_data = (
-        slash_separation * (x_max - x_min)
-    )
-
-    gap_left_x = (
-        break_center - gap_width_data / 2
-    )
-
-    gap_right_x = (
-        break_center + gap_width_data / 2
-    )
+    gap_width_data = slash_separation * (x_max - x_min)
+    gap_left_x = break_center - gap_width_data / 2
+    gap_right_x = break_center + gap_width_data / 2
 
     if not (
         x[break_index]
@@ -440,9 +396,7 @@ def plot_three_series_with_break(
         < gap_right_x
         < x[break_index + 1]
     ):
-        raise ValueError(
-            "slash_separation is too large for break_gap."
-        )
+        raise ValueError("slash_separation is too large for break_gap.")
 
     # Plot each series using a small horizontal offset.
     for estimates, color, label, x_offset in series:
@@ -451,10 +405,7 @@ def plot_three_series_with_break(
         if label == "Right only" or label == "Left + right":
             start = break_index + 1
 
-            means, error_lower, error_upper = unpack_estimates(
-                estimates[start:],
-                scale,
-            )
+            means, error_lower, error_upper = unpack_estimates(estimates[start:], scale)
 
             ax.plot(
                 jittered_x[start:],
@@ -473,10 +424,7 @@ def plot_three_series_with_break(
             ax.errorbar(
                 jittered_x[start:],
                 means,
-                yerr=np.vstack([
-                    error_lower,
-                    error_upper,
-                ]),
+                yerr=np.vstack([error_lower, error_upper]),
                 fmt="none",
                 ecolor=color,
                 elinewidth=1.7,
@@ -498,10 +446,7 @@ def plot_three_series_with_break(
                 break_mark_size=break_mark_size,
             )
 
-    ax.set_ylabel(
-        ylabel,
-        fontsize=15,
-    )
+    ax.set_ylabel(ylabel, fontsize=15)
 
     # Keep ticks centered on the original, non-jittered positions.
     ax.set_xticks(x)

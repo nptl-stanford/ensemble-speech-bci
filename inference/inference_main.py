@@ -324,7 +324,7 @@ class LanguageModel:
 
 
     def update_ngram(self, new_lm_cfg):
-        if hasattr(my_object, "ngram_decoder"):
+        if hasattr(self, "ngram_decoder"):
             new_lm_cfg = OmegaConf.create(new_lm_cfg)
 
             overlap = new_lm_cfg.keys() & self.lm_cfg.keys()

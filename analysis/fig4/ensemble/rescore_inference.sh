@@ -17,5 +17,5 @@ cd /oak/stanford/groups/henderj/sean777/ensemble_speech_bci
 
 python -m analysis.fig4.ensemble.rescore_inference \
     --participant "t12_all" \
-    --save_dir "/oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/outputs/t12_all_rnn_ft_pseudoensemble/white_noise" \
+    --save_dir "/oak/stanford/groups/henderj/sean777/ensemble_speech_bci/analysis/fig4/outputs/t12_all_rnn_ft" \
     --split "val"

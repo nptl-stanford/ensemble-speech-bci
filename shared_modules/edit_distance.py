@@ -133,9 +133,10 @@ def edit_distance(
     raise TypeError("Inputs must both be strings or both be lists of strings.")
 
 def wpm(ref, utt, return_ci=False): 
-    if isinstance(ref, str) and isinstance(hyp, int):
+    if isinstance(ref, str):
         if return_ci:
             raise ValueError("return_ci=True requires lists of sentences.")
+        ref, utt = [ref], [utt]
     ref = [clean_transcription(sentence) for sentence in ref]
     word_counts = np.asarray([len(r.split()) for r in ref])
     durations_min = np.asarray(utt, dtype=float) / 60
