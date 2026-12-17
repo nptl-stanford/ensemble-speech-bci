@@ -19,9 +19,9 @@ This repository is associated with the paper [Yoon et al. 2027]() and [public da
 | `shared_modules/` | helper functions for data ingesting, plotting, and analyses |
 
 ## Data
-In addition to the [two public datasets](https://doi.org/10.5281/zenodo.24860828) released with this paper (T12 bilateral and T16), the study uses two public datasets: [T12 (Brain-to-Text '24)](https://datadryad.org/dataset/doi:10.5061/dryad.x69p8czpq) and [T15 (Brain-to-Text '25)](https://datadryad.org/dataset/doi:10.5061/dryad.dncjsxm85). 
+In addition to the [two public datasets](https://doi.org/10.5281/zenodo.24860828) released with this paper (T12 bilateral and T16), the study uses two public datasets: [T12 (Brain-to-Text '24)](https://datadryad.org/dataset/doi:10.5061/dryad.x69p8czpq) and [T15 (Brain-to-Text '25)](https://datadryad.org/dataset/doi:10.5061/dryad.dncjsxm85). The study also uses a [5-gram language model](https://datadryad.org/dataset/doi:10.5061/dryad.x69p8czpq).
 
-After downloading all of the data, place them in the `data/` directory. Run `data/unzip_and_select_chans.py`, which will uncompress the T12 bilateral and T16 datasets, and select the electrodes of interest. Refer to `neuralData_readme.txt` for details of the arrays. In addition, the script `hdf5_formatting.py` formats the T12 competition dataset, and also adds it to the T12 bilateral dataset. 
+After downloading all of the data, place them in the `data/` directory. Run `data/unzip_and_select_chans.py`, which will uncompress the T12 bilateral and T16 datasets, and select the phoneme-tuned electrodes of interest. Refer to `neuralData_readme.txt` for details of the arrays. In addition, the script `hdf5_formatting.py` formats the T12 competition dataset, and also prepends its zero-padded copy to the T12 bilateral dataset. 
 
 ## Workflow
 
