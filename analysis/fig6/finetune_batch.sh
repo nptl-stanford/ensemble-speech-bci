@@ -6,57 +6,21 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem-per-cpu=32G
 #SBATCH --gpus=1
-#SBATCH --array=0-69
+#SBATCH --array=0-88
 #SBATCH --constraint="GPU_SKU:H100_SXM5"
 #SBATCH --output=/oak/stanford/groups/henderj/sean777/ensemble_speech_bci/logs/%x_%A_%a.out
 #SBATCH --error=/oak/stanford/groups/henderj/sean777/ensemble_speech_bci/logs/%x_%A_%a.err
 
 set -euo pipefail
 
-PARTICIPANT="t15_rnn"
+# Submit from the repository root or analysis/fig6.
+# T15 uses 0-88. For other datasets, pass --array=0-78 and the dataset name.
+FIG6="${SLURM_SUBMIT_DIR:-$PWD}"
+if [[ -d "$FIG6/analysis/fig6" ]]; then FIG6="$FIG6/analysis/fig6"; fi
+source "$FIG6/sweep.sh"
+
 ROOT="/oak/stanford/groups/henderj/sean777/ensemble_speech_bci"
-cd "$ROOT"
-
-TASK_ID="$SLURM_ARRAY_TASK_ID"
-
-############################
-# FIRST 20: how many base decoders
-############################
-if (( TASK_ID < 20 )); then
-  SWEEP_TYPE="decoders"
-  N_LIST=(2 5 8 20)
-  SEED_MIN=1
-  SEED_MAX=5
-
-  SEED_COUNT=5
-  n_idx=$(( TASK_ID / SEED_COUNT ))
-  seed=$(( SEED_MIN + (TASK_ID % SEED_COUNT) ))
-  n="${N_LIST[$n_idx]}"
-
-############################
-# NEXT 50: how much data
-############################
-else
-  SWEEP_TYPE="datapoints"
-  # Extend to 800 only for t15
-  if [[ "$PARTICIPANT" == "t15_rnn" ]]; then
-    N_LIST=(20 50 100 200 440 800)
-  else
-    N_LIST=(20 50 100 200 440)
-  fi
-  SEED_MIN=1
-  SEED_MAX=10
-
-  OFFSET=$(( TASK_ID - 20 ))
-  SEED_COUNT=10
-  n_idx=$(( OFFSET / SEED_COUNT ))
-  seed=$(( SEED_MIN + (OFFSET % SEED_COUNT) ))
-  n="${N_LIST[$n_idx]}"
-fi
-
-ARGS_PATH="$ROOT/analysis/fig6/args/${PARTICIPANT}/${SWEEP_TYPE}_${n}.yaml"
-
-echo "task=$TASK_ID sweep=$SWEEP_TYPE participant=$PARTICIPANT n=$n seed=$seed"
+ARGS_PATH="$ROOT/analysis/fig6/args/$PARTICIPANT/$sweep.yaml"
 echo "args=$ARGS_PATH"
 
 cd "$ROOT"
