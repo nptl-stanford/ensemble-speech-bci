@@ -394,7 +394,7 @@ class BrainToTextDecoder_Trainer:
             lr_min_day = self.args['lr_min_day']
             lr_cosine_decay_steps_day = self.args['lr_decay_steps_day'] if 'lr_decay_steps_day' in self.args else self.args['lr_cosine_decay_steps_day']
 
-            lr_cosine_warmup_steps = self.args['lr_warmup_steps'] if 'lr_warmup_steps' in self.args else self.args['lr_cosine_decay_steps']
+            lr_cosine_warmup_steps = self.args['lr_warmup_steps'] if 'lr_warmup_steps' in self.args else self.args['lr_cosine_warmup_steps']
             lr_cosine_warmup_steps_day = self.args['lr_warmup_steps_day'] if 'lr_warmup_steps_day' in self.args else self.args['lr_cosine_warmup_steps_day']
 
             if len(optim.param_groups) == 3:
